@@ -1,30 +1,42 @@
 import { router } from "expo-router";
-import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+
+import { darkTheme, lightTheme } from "../constants/theme";
+import { UI } from "../constants/ui";
+import { useThemeStore } from "../store/themeStore";
 
 export default function Home() {
+  const { theme, toggleTheme } = useThemeStore();
+  const currentTheme = theme === "light" ? lightTheme : darkTheme;
+
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Welcome to the Quiz App!</Text>
+    <View style={[styles.container, { backgroundColor: currentTheme.background }]}>
+      <View style={[styles.card, { backgroundColor: currentTheme.card }]}>
+        
+        <Text style={[styles.title, { color: currentTheme.text }]}>
+          Welcome 🎉
+        </Text>
 
-      {/* Decorative image */}
-      <Image
-        source={{
-          uri: "https://images.unsplash.com/photo-1601597117768-7f97b7c4efb3?auto=format&fit=crop&w=400&q=60",
-        }}
-        style={styles.image}
-      />
+        <Text style={[styles.subtitle, { color: currentTheme.text }]}>
+          You are now logged in to the Quiz App
+        </Text>
 
-      <Text style={styles.subtitle}>
-        Ready to test your knowledge? Enjoy your quizzes!
-      </Text>
+        {/* ACTION BUTTON */}
+        <TouchableOpacity
+          style={[styles.button, { backgroundColor: currentTheme.primary }]}
+          onPress={() => router.replace("/login")}
+        >
+          <Text style={styles.buttonText}>Logout</Text>
+        </TouchableOpacity>
 
-      {/* Logout Button */}
-      <TouchableOpacity
-        style={styles.logoutButton}
-        onPress={() => router.push("/login")}
-      >
-        <Text style={styles.logoutText}>Logout</Text>
-      </TouchableOpacity>
+        {/* THEME TOGGLE */}
+        <TouchableOpacity onPress={toggleTheme}>
+          <Text style={[styles.link, { color: currentTheme.primary }]}>
+            Switch Theme
+          </Text>
+        </TouchableOpacity>
+
+      </View>
     </View>
   );
 }
@@ -33,38 +45,44 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: "center",
-    alignItems: "center",
-    padding: 20,
-    backgroundColor: "#f0f4f8",
+    padding: UI.padding,
   },
+
+  card: {
+    padding: 25,
+    borderRadius: UI.radius,
+    alignItems: "center",
+    gap: UI.gap,
+  },
+
   title: {
     fontSize: 28,
     fontWeight: "bold",
-    marginBottom: 20,
-    color: "#333",
     textAlign: "center",
   },
-  image: {
-    width: 200,
-    height: 200,
-    borderRadius: 100,
-    marginBottom: 20,
-  },
+
   subtitle: {
-    fontSize: 16,
+    fontSize: 14,
     textAlign: "center",
-    marginBottom: 40,
-    color: "#555",
+    marginBottom: 10,
   },
-  logoutButton: {
-    backgroundColor: "#dc3545",
-    paddingVertical: 12,
-    paddingHorizontal: 40,
-    borderRadius: 25,
+
+  button: {
+    height: UI.buttonHeight,
+    width: "100%",
+    borderRadius: UI.radius,
+    justifyContent: "center",
+    alignItems: "center",
+    marginTop: 10,
   },
-  logoutText: {
+
+  buttonText: {
     color: "#fff",
     fontWeight: "bold",
-    fontSize: 16,
+  },
+
+  link: {
+    marginTop: 10,
+    fontWeight: "500",
   },
 });

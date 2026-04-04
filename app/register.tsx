@@ -1,6 +1,10 @@
 import { router } from "expo-router";
 import { Controller, useForm } from "react-hook-form";
-import { Button, StyleSheet, Text, TextInput, View } from "react-native";
+import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+
+import { darkTheme, lightTheme } from "../constants/theme";
+import { UI } from "../constants/ui";
+import { useThemeStore } from "../store/themeStore";
 
 type FormData = {
   email: string;
@@ -9,6 +13,9 @@ type FormData = {
 };
 
 export default function Register() {
+  const { theme } = useThemeStore();
+  const currentTheme = theme === "light" ? lightTheme : darkTheme;
+
   const {
     control,
     handleSubmit,
@@ -23,87 +30,120 @@ export default function Register() {
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Register</Text>
+    <View style={[styles.container, { backgroundColor: currentTheme.background }]}>
+      <Text style={[styles.title, { color: currentTheme.text }]}>
+        Create Account
+      </Text>
 
-      {/* EMAIL */}
-      <Controller
-        control={control}
-        name="email"
-        rules={{
-          required: "Email is required",
-          pattern: {
-            value: /^\S+@\S+\.\S+$/,
-            message: "Enter a valid email",
-          },
-        }}
-        render={({ field: { onChange, value } }) => (
-          <TextInput
-            placeholder="Email"
-            style={styles.input}
-            value={value}
-            onChangeText={onChange}
-          />
+      <Text style={[styles.subtitle, { color: currentTheme.text }]}>
+        Register to continue
+      </Text>
+
+      <View style={[styles.card, { backgroundColor: currentTheme.card }]}>
+        {/* EMAIL */}
+        <Controller
+          control={control}
+          name="email"
+          rules={{
+            required: "Email is required",
+          }}
+          render={({ field: { onChange, value } }) => (
+            <TextInput
+              placeholder="Email"
+              placeholderTextColor="#999"
+              value={value}
+              onChangeText={onChange}
+              style={[
+                styles.input,
+                {
+                  backgroundColor: currentTheme.input,
+                  borderColor: currentTheme.border,
+                  color: currentTheme.text,
+                },
+              ]}
+            />
+          )}
+        />
+
+        {errors.email && (
+          <Text style={styles.error}>{String(errors.email.message)}</Text>
         )}
-      />
 
-      {errors.email && (
-        <Text style={styles.error}>{String(errors.email.message)}</Text>
-      )}
+        {/* PASSWORD */}
+        <Controller
+          control={control}
+          name="password"
+          rules={{
+            required: "Password is required",
+          }}
+          render={({ field: { onChange, value } }) => (
+            <TextInput
+              placeholder="Password"
+              placeholderTextColor="#999"
+              secureTextEntry
+              value={value}
+              onChangeText={onChange}
+              style={[
+                styles.input,
+                {
+                  backgroundColor: currentTheme.input,
+                  borderColor: currentTheme.border,
+                  color: currentTheme.text,
+                },
+              ]}
+            />
+          )}
+        />
 
-      {/* PASSWORD */}
-      <Controller
-        control={control}
-        name="password"
-        rules={{
-          required: "Password is required",
-          minLength: {
-            value: 6,
-            message: "Password must be at least 6 characters",
-          },
-        }}
-        render={({ field: { onChange, value } }) => (
-          <TextInput
-            placeholder="Password"
-            secureTextEntry
-            style={styles.input}
-            value={value}
-            onChangeText={onChange}
-          />
+        {/* CONFIRM PASSWORD */}
+        <Controller
+          control={control}
+          name="confirmPassword"
+          rules={{
+            required: "Confirm password is required",
+            validate: (value) =>
+              value === password || "Passwords do not match",
+          }}
+          render={({ field: { onChange, value } }) => (
+            <TextInput
+              placeholder="Confirm Password"
+              placeholderTextColor="#999"
+              secureTextEntry
+              value={value}
+              onChangeText={onChange}
+              style={[
+                styles.input,
+                {
+                  backgroundColor: currentTheme.input,
+                  borderColor: currentTheme.border,
+                  color: currentTheme.text,
+                },
+              ]}
+            />
+          )}
+        />
+
+        {errors.confirmPassword && (
+          <Text style={styles.error}>
+            {String(errors.confirmPassword.message)}
+          </Text>
         )}
-      />
 
-      {errors.password && (
-        <Text style={styles.error}>{String(errors.password.message)}</Text>
-      )}
+        {/* BUTTON */}
+        <TouchableOpacity
+          style={[styles.button, { backgroundColor: currentTheme.primary }]}
+          onPress={handleSubmit(onSubmit)}
+        >
+          <Text style={styles.buttonText}>Register</Text>
+        </TouchableOpacity>
 
-      {/* CONFIRM PASSWORD */}
-      <Controller
-        control={control}
-        name="confirmPassword"
-        rules={{
-          required: "Confirm your password",
-          validate: (value) =>
-            value === password || "Passwords do not match",
-        }}
-        render={({ field: { onChange, value } }) => (
-          <TextInput
-            placeholder="Confirm Password"
-            secureTextEntry
-            style={styles.input}
-            value={value}
-            onChangeText={onChange}
-          />
-        )}
-      />
-
-      {errors.confirmPassword && (
-        <Text style={styles.error}>
-          {String(errors.confirmPassword.message)}
-        </Text>
-      )}
-
-      <Button title="Register" onPress={handleSubmit(onSubmit)} />
+        {/* LINK */}
+        <TouchableOpacity onPress={() => router.push("/login")}>
+          <Text style={[styles.link, { color: currentTheme.primary }]}>
+            Already have an account? Login
+          </Text>
+        </TouchableOpacity>
+      </View>
     </View>
   );
 }
@@ -112,20 +152,45 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: "center",
-    padding: 20,
+    padding: UI.padding,
   },
   title: {
-    fontSize: 24,
-    marginBottom: 20,
+    fontSize: 30,
+    fontWeight: "bold",
     textAlign: "center",
   },
+  subtitle: {
+    textAlign: "center",
+    marginBottom: 20,
+  },
+  card: {
+    padding: 20,
+    borderRadius: UI.radius,
+    gap: UI.gap,
+  },
   input: {
+    height: UI.inputHeight,
     borderWidth: 1,
-    padding: 10,
-    marginBottom: 10,
+    borderRadius: UI.radius,
+    paddingHorizontal: 12,
+  },
+  button: {
+    height: UI.buttonHeight,
+    borderRadius: UI.radius,
+    justifyContent: "center",
+    alignItems: "center",
+    marginTop: 10,
+  },
+  buttonText: {
+    color: "#fff",
+    fontWeight: "bold",
+  },
+  link: {
+    textAlign: "center",
+    marginTop: 10,
   },
   error: {
     color: "red",
-    marginBottom: 10,
+    marginBottom: 5,
   },
 });

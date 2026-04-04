@@ -27,6 +27,24 @@ export const Colors = {
   },
 };
 
+export const lightTheme = {
+  background: "#f7f8fc",
+  card: "#ffffff",
+  text: "#1a1a1a",
+  input: "#ffffff",
+  border: "#e5e7eb",
+  primary: "#4f46e5",
+};
+
+export const darkTheme = {
+  background: "#0f172a",
+  card: "#1e293b",
+  text: "#f1f5f9",
+  input: "#1e293b",
+  border: "#334155",
+  primary: "#6366f1",
+};
+
 export const Fonts = Platform.select({
   ios: {
     /** iOS `UIFontDescriptorSystemDesignDefault` */
